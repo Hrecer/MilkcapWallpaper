@@ -1,0 +1,16 @@
+namespace MilkcapWallpaper.Core.Desktop.Interop;
+
+public enum ABM : uint
+{
+	NEW,
+	REMOVE,
+	QUERYPOS,
+	SETPOS,
+	GETSTATE,
+	GETTASKBARPOS,
+	ACTIVATE,
+	GETAUTOHIDEBAR,
+	SETAUTOHIDEBAR,
+	WINDOWPOSCHANGED,
+	SETSTATE
+}

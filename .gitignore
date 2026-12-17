@@ -1,0 +1,14 @@
+# 构建输出
+bin/
+obj/
+src/MilkcapWallpaper/wwwroot/
+
+# 依赖
+node_modules/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+*.log

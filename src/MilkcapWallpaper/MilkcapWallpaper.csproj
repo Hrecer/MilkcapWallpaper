@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MilkcapWallpaper</AssemblyName>
+    <AssemblyTitle>奶盖壁纸</AssemblyTitle>
+    <Product>奶盖壁纸</Product>
+    <Description>奶盖壁纸 - 静态与动态壁纸管理工具</Description>
+    <Version>0.1.0</Version>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>MilkcapWallpaper.Program</StartupObject>
+    <UseWPF>True</UseWPF>
+    <UseWindowsForms>True</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- DPI 感知配置由 app.manifest 统一管理。 -->
+    <NoWarn>$(NoWarn);CA1416;WFO0003</NoWarn>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- 前端产物带内容哈希；清理输出目录可避免旧 bundle 与过期 index.html 残留。 -->
+  <Target Name="CleanStaleWwwroot" BeforeTargets="PrepareForBuild"
+          Condition="'$(OutDir)' != '' and !$(OutDir.StartsWith('..')) and !$(OutDir.EndsWith(':'))">
+    <RemoveDir Directories="$(OutDir)wwwroot" />
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2277.86" />
+    <PackageReference Include="TaskScheduler" Version="2.10.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MilkcapWallpaper.Core.Abstractions\MilkcapWallpaper.Core.Abstractions.csproj" />
+    <ProjectReference Include="..\MilkcapWallpaper.Core.Desktop\MilkcapWallpaper.Core.Desktop.csproj" />
+    <ProjectReference Include="..\MilkcapWallpaper.Catalog\MilkcapWallpaper.Catalog.csproj" />
+    <ProjectReference Include="..\MilkcapWallpaper.Bridge\MilkcapWallpaper.Bridge.csproj" />
+  </ItemGroup>
+</Project>

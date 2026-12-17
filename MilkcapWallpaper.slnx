@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="src/MilkcapWallpaper.Core.Abstractions/MilkcapWallpaper.Core.Abstractions.csproj" />
+  <Project Path="src/MilkcapWallpaper.Core.Desktop/MilkcapWallpaper.Core.Desktop.csproj" />
+  <Project Path="src/MilkcapWallpaper.Catalog/MilkcapWallpaper.Catalog.csproj" />
+  <Project Path="src/MilkcapWallpaper.Bridge/MilkcapWallpaper.Bridge.csproj" />
+  <Project Path="src/MilkcapWallpaper/MilkcapWallpaper.csproj" />
+</Solution>

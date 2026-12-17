@@ -213,8 +213,7 @@ public sealed class SettingsPageService : ISettingsPageService
 		WallpaperViewModel viewModel = WallpaperViewModel.Current;
 		if (viewModel != null)
 		{
-			viewModel.ReleaseCachedPreviews();
-			_ = viewModel.RefreshAfterCacheClearAsync();
+			await viewModel.RefreshAfterCacheClearAsync();
 		}
 		try
 		{

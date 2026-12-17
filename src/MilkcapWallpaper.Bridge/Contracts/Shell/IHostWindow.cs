@@ -9,5 +9,7 @@ public interface IHostWindow
 
 	void BeginDrag();
 
+	void Hide();
+
 	void Close();
 }

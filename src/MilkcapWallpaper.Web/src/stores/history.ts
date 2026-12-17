@@ -44,10 +44,6 @@ export const useHistoryStore = defineStore('history', () => {
     return run(() => api.wallpaper.setWallpaper(guid, true))
   }
 
-  function preview(guid: string) {
-    return run(() => api.wallpaper.previewWallpaper(guid))
-  }
-
   function stop() {
     return run(() => api.wallpaper.stopWallpaper())
   }
@@ -77,7 +73,6 @@ export const useHistoryStore = defineStore('history', () => {
     loaded,
     load,
     apply,
-    preview,
     stop,
     clear,
   }

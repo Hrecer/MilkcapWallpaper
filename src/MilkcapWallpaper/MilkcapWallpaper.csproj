@@ -16,13 +16,39 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <PropertyGroup>
+    <WebFrontendDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', 'MilkcapWallpaper.Web'))</WebFrontendDir>
+  </PropertyGroup>
   <ItemGroup>
-    <None Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+    <WebFrontendSource Include="$(WebFrontendDir)src\**\*;$(WebFrontendDir)index.html;$(WebFrontendDir)package.json;$(WebFrontendDir)package-lock.json;$(WebFrontendDir)vite.config.ts;$(WebFrontendDir)tsconfig.json" />
   </ItemGroup>
+  <!-- 前端产物缺失或源码有更新时自动安装依赖并构建，保证 dotnet build 的产物可直接运行。 -->
+  <Target Name="WebFrontendInstall" BeforeTargets="PrepareForBuild"
+          Condition="'$(DesignTimeBuild)' != 'true'"
+          Inputs="$(WebFrontendDir)package.json;$(WebFrontendDir)package-lock.json"
+          Outputs="$(WebFrontendDir)node_modules\.package-lock.json">
+    <Exec Command="npm ci" WorkingDirectory="$(WebFrontendDir)" />
+  </Target>
+  <Target Name="WebFrontendBuild" BeforeTargets="PrepareForBuild" DependsOnTargets="WebFrontendInstall"
+          Condition="'$(DesignTimeBuild)' != 'true'"
+          Inputs="@(WebFrontendSource)"
+          Outputs="$(MSBuildProjectDirectory)\wwwroot\index.html">
+    <Exec Command="npm run build" WorkingDirectory="$(WebFrontendDir)" />
+  </Target>
   <!-- 前端产物带内容哈希；清理输出目录可避免旧 bundle 与过期 index.html 残留。 -->
   <Target Name="CleanStaleWwwroot" BeforeTargets="PrepareForBuild"
           Condition="'$(OutDir)' != '' and !$(OutDir.StartsWith('..')) and !$(OutDir.EndsWith(':'))">
     <RemoveDir Directories="$(OutDir)wwwroot" />
+  </Target>
+  <!-- 产物在构建过程中生成，目标内再收集文件，避免求值阶段的静态 glob 漏掉首次生成的 wwwroot。 -->
+  <Target Name="CopyWwwroot" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(DesignTimeBuild)' != 'true' and Exists('$(MSBuildProjectDirectory)\wwwroot\index.html')">
+    <ItemGroup>
+      <WwwrootOutput Include="$(MSBuildProjectDirectory)\wwwroot\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WwwrootOutput)"
+          DestinationFiles="@(WwwrootOutput->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
   </Target>
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />

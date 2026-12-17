@@ -17,6 +17,16 @@ export interface WallpaperHistoryItemDto extends WallpaperDto {
   isAvailable: boolean
 }
 
+export interface WallpaperPreviewMediaDto {
+  guid: string
+  name: string
+  kind: WallpaperKind
+  previewUrl: string | null
+  mediaUrl: string | null
+  hasPreview: boolean
+  hasMedia: boolean
+}
+
 export interface WallpaperHistoryStateDto {
   activeWallpaperGuid: string | null
   items: WallpaperHistoryItemDto[]
@@ -83,7 +93,7 @@ export interface BridgeApi {
     loadNextPage(): Promise<void>
     setWallpaper(guid: string, clickUse: boolean): Promise<boolean>
     stopWallpaper(): Promise<void>
-    previewWallpaper(guid: string): Promise<boolean>
+    getPreviewMedia(guid: string): Promise<WallpaperPreviewMediaDto>
     getHistoryState(): Promise<WallpaperHistoryStateDto>
     clearHistory(): Promise<void>
   }

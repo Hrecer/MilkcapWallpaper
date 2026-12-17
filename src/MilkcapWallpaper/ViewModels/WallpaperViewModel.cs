@@ -21,8 +21,6 @@ public sealed class WallpaperViewModel : ViewModelBase
 		return Current ??= new WallpaperViewModel();
 	}
 
-	private readonly PreviewLoader previewLoader = new PreviewLoader();
-
 	private readonly WallpaperSearch search = new WallpaperSearch();
 
 	private readonly SemaphoreSlim switchTypeSemaphore = new SemaphoreSlim(1, 1);
@@ -161,7 +159,6 @@ public sealed class WallpaperViewModel : ViewModelBase
 		{
 			return;
 		}
-		ReleaseAllPreviews();
 		IsLoading = true;
 		WallpaperDatabase dataBase = await WallpaperHelper.GetDataBaseAsync();
 		if (dataBase != null)
@@ -184,9 +181,7 @@ public sealed class WallpaperViewModel : ViewModelBase
 				WallPapers.Add(item);
 			}
 		}
-		// 列表数据先返回，预览图由后台异步补齐；等待全部预览完成会阻塞界面。
 		IsLoading = false;
-		await LoadNewPagePreviewsAsync(0);
 	}
 
 	public Task ShowSearchResultsAsync(string keyword)
@@ -197,18 +192,6 @@ public sealed class WallpaperViewModel : ViewModelBase
 	internal Task CancelSearchAsync()
 	{
 		return search.CancelAsync(this);
-	}
-
-	public void ReleaseCachedPreviews()
-	{
-		previewLoader.Cancel();
-		previewLoader.ReleaseAll(WallPapers);
-		previewLoader.ReleaseAll(StorageWallPapers);
-	}
-
-	internal void ReleaseAllPreviews()
-	{
-		previewLoader.ReleaseAll(WallPapers);
 	}
 
 	public async Task RefreshAfterCacheClearAsync()
@@ -234,7 +217,6 @@ public sealed class WallpaperViewModel : ViewModelBase
 		{
 			return;
 		}
-		ReleaseCachedPreviews();
 		hasInitializedWallpaperType = false;
 		selectedCategoryIndexByType.Clear();
 		Categories = null;
@@ -249,11 +231,6 @@ public sealed class WallpaperViewModel : ViewModelBase
 		{
 			await SwitchCategoryAsync(SelectedCategoryIndex);
 		}
-	}
-
-	public Task LoadNewPagePreviewsAsync(int startIndex)
-	{
-		return previewLoader.LoadAsync(StorageWallPapers, startIndex);
 	}
 
 	public Task LoadNextPage()

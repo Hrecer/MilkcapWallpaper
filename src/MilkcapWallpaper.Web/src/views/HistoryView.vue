@@ -5,10 +5,12 @@ import { History as HistoryIcon, Loader2, Trash2 } from 'lucide-vue-next'
 import WallpaperCard from '@/components/wallpaper/WallpaperCard.vue'
 import WallpaperSkeleton from '@/components/wallpaper/WallpaperSkeleton.vue'
 import { useHistoryStore } from '@/stores/history'
+import { usePreviewStore } from '@/stores/preview'
 
 const MAX_HISTORY = 12
 const router = useRouter()
 const history = useHistoryStore()
+const previewStore = usePreviewStore()
 const initialLoaded = ref(history.loaded)
 
 const showSkeleton = computed(() => !initialLoaded.value)
@@ -33,7 +35,7 @@ function apply(guid: string) {
 }
 
 function preview(guid: string) {
-  void history.preview(guid)
+  void previewStore.open(guid)
 }
 
 function stop() {

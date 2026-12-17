@@ -14,7 +14,6 @@ internal sealed class WallpaperSearch
 	{
 		vm.SearchKeyword = keyword;
 		vm.IsSearchView = true;
-		vm.ReleaseAllPreviews();
 		vm.IsLoading = true;
 		WallpaperDatabase dataBase = await WallpaperHelper.GetDataBaseAsync();
 		vm.WallPapers.Clear();
@@ -25,7 +24,6 @@ internal sealed class WallpaperSearch
 		vm.IsSearchEmpty = !vm.StorageWallPapers.Any();
 		FillVisiblePage(vm);
 		vm.IsLoading = false;
-		await vm.LoadNewPagePreviewsAsync(0);
 	}
 
 	public async Task CancelAsync(WallpaperViewModel vm)

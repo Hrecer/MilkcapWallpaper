@@ -6,11 +6,10 @@ Windows 桌面壁纸应用：WPF + WebView2 提供桌面壳层，Vue 3 + Vite �
 
 | 场景 | 操作 |
 | --- | --- |
-| 直接运行 | 双击工作区中的 `../start.bat`，脚本会构建 Debug 并启动程序 |
-| 手动构建 | `dotnet build src/MilkcapWallpaper/MilkcapWallpaper.csproj -c Debug` |
+| 构建 | `dotnet build src/MilkcapWallpaper/MilkcapWallpaper.csproj -c Debug` |
 | 启动程序 | `src\MilkcapWallpaper\bin\Debug\net10.0-windows\MilkcapWallpaper.exe` |
 
-需要 .NET 10 SDK 与 WebView2 Runtime。动态壁纸依赖输出目录中的 `libvlc\win-x64\libvlc.dll` 和 `libvlccore.dll`。
+需要 .NET 10 SDK、Node.js 20+ 与 WebView2 Runtime。前端产物缺失或源码有更新时，.NET 构建会自动执行 `npm ci` 与 `npm run build` 并复制到运行目录。动态壁纸依赖输出目录中的 `libvlc\win-x64\libvlc.dll` 和 `libvlccore.dll`。
 
 ## 界面开发
 
@@ -22,7 +21,7 @@ npm run dev
 
 Vite 默认监听 `127.0.0.1:5173`。用 `MilkcapWallpaper.exe -WebDev` 启动宿主，WebView2 会直接加载本地开发服务器。
 
-`npm run build` 会把前端产物输出到 `src/MilkcapWallpaper/wwwroot`，随后由 .NET 构建复制到运行目录。
+`npm run build` 会把前端产物输出到 `src/MilkcapWallpaper/wwwroot`；直接执行 .NET 构建时也会按需自动完成这一步并复制到运行目录。
 
 ## 目录结构
 

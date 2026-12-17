@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { Minus, Square, X } from 'lucide-vue-next'
 import NavRail from './NavRail.vue'
 import ToastViewport from './ToastViewport.vue'
+import WallpaperPreviewModal from '@/components/wallpaper/WallpaperPreviewModal.vue'
 import { useShellStore } from '@/stores/shell'
 import { useConnectionStore } from '@/stores/connection'
 import { useSettingsStore } from '@/stores/settings'
@@ -84,7 +85,7 @@ function onChromeMouseDown(event: MouseEvent) {
             class="h-1.5 w-1.5 rounded-full"
             :class="connection.connected ? 'bg-emerald-500' : 'bg-zinc-300'"
           />
-          {{ connection.connected ? (connection.mock ? 'mock' : 'connected') : connection.lastError || 'connecting' }}
+          {{ connection.connected ? 'connected' : connection.lastError || 'connecting' }}
         </span>
         <span v-else />
 
@@ -140,5 +141,6 @@ function onChromeMouseDown(event: MouseEvent) {
     </div>
 
     <ToastViewport />
+    <WallpaperPreviewModal />
   </div>
 </template>

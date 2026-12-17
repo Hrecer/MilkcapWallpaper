@@ -24,7 +24,7 @@ export const api: BridgeApi = {
     loadNextPage: () => call('wallpaper.loadNextPage'),
     setWallpaper: (guid, clickUse) => call('wallpaper.setWallpaper', { guid, clickUse }),
     stopWallpaper: () => call('wallpaper.stopWallpaper'),
-    previewWallpaper: (guid) => call('wallpaper.previewWallpaper', { guid }),
+    getPreviewMedia: (guid) => call('wallpaper.getPreviewMedia', { guid }),
     getHistoryState: () => call('wallpaper.getHistoryState'),
     clearHistory: () => call('wallpaper.clearHistory'),
   },

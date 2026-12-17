@@ -34,6 +34,11 @@ internal sealed class HostWindowAdapter : IHostWindow
 		SendMessage(handle, 0xA1, (IntPtr)2, IntPtr.Zero);
 	}
 
+	public void Hide()
+	{
+		window.Dispatcher.BeginInvoke(new Action(() => window.Hide()), System.Windows.Threading.DispatcherPriority.Background);
+	}
+
 	public void Close()
 	{
 		window.Dispatcher.BeginInvoke(new Action(() => window.Close()), System.Windows.Threading.DispatcherPriority.Background);

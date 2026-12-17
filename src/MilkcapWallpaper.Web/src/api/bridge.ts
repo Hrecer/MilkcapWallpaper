@@ -1,6 +1,4 @@
-﻿import type { MockBridgeHandler } from './mock'
-
-export interface BridgeErrorBody {
+﻿export interface BridgeErrorBody {
   message: string
   type?: string
 }
@@ -35,9 +33,6 @@ function nativeBridge(): { postMessage(message: unknown): void; addEventListener
 }
 
 const native = nativeBridge()
-
-// 开发环境且无原生桥宿主时，回退到本地模拟实现。
-export const isMockMode = import.meta.env.DEV && !native
 
 export function isBridgeAvailable(): boolean {
   return native !== undefined
@@ -76,15 +71,9 @@ native?.addEventListener('message', (event: MessageEvent) => {
   }
 })
 
-let mockHandler: Promise<MockBridgeHandler> | null = null
-
 export function call<T = unknown>(method: string, params: Record<string, unknown> = {}, timeoutMs = 15_000): Promise<T> {
   if (!native) {
-    if (!isMockMode) {
-      return Promise.reject(new Error('WebView2 bridge unavailable'))
-    }
-    mockHandler ??= import('./mock').then((module) => module.createMockBridge(dispatchEvent))
-    return mockHandler.then((handle) => handle(method, params)) as Promise<T>
+    return Promise.reject(new Error('WebView2 bridge unavailable'))
   }
   return new Promise<T>((resolve, reject) => {
     const id = nextId++

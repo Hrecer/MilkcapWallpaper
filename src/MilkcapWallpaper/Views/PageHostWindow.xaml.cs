@@ -49,7 +49,7 @@ public sealed partial class PageHostWindow : Window
 		splash.ShowFor(this);
 		splashTimeout = new DispatcherTimer
 		{
-			Interval = TimeSpan.FromSeconds(8),
+			Interval = TimeSpan.FromSeconds(20),
 		};
 		splashTimeout.Tick += (_, _) => HideSplash();
 		splashTimeout.Start();
@@ -78,12 +78,29 @@ public sealed partial class PageHostWindow : Window
 				Close();
 				return;
 			}
-			string userDataFolder = Path.Combine(App.AppdataDirPath, "WebView2");
-			CoreWebView2Environment environment = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
+			CoreWebView2Environment environment = await App.GetWebViewEnvironmentAsync();
+			if (environment == null)
+			{
+				HideSplash();
+				MessageBox.Show("WebView2 环境初始化失败，无法打开 Web 页面宿主。", "奶盖壁纸");
+				Close();
+				return;
+			}
 			await web.EnsureCoreWebView2Async(environment);
 			CoreWebView2 core = web.CoreWebView2;
 			string wwwroot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wwwroot");
-			core.SetVirtualHostNameToFolderMapping(WebHostNames.PageHost, wwwroot, CoreWebView2HostResourceAccessKind.DenyCors);
+			if (Directory.Exists(wwwroot))
+			{
+				core.SetVirtualHostNameToFolderMapping(WebHostNames.PageHost, wwwroot, CoreWebView2HostResourceAccessKind.DenyCors);
+			}
+			else if (!DevMode)
+			{
+				HideSplash();
+				AppLogger.Logger.Debug("Page host assets missing: " + wwwroot, "PageHost");
+				MessageBox.Show("未找到页面资源目录：" + wwwroot + "\n请在 src/MilkcapWallpaper.Web 执行 npm run build 后重新构建项目。", "奶盖壁纸");
+				Close();
+				return;
+			}
 			string packRoot = WallpaperHelper.PackRoot;
 			if (!string.IsNullOrWhiteSpace(packRoot) && Directory.Exists(packRoot))
 			{
@@ -112,6 +129,7 @@ public sealed partial class PageHostWindow : Window
 				{
 					HideSplash();
 					pageReady = true;
+					PageServiceHub.Bridge?.NotifyReady();
 					string route = pendingRoute;
 					pendingRoute = null;
 					if (!string.IsNullOrEmpty(route))
@@ -132,6 +150,7 @@ public sealed partial class PageHostWindow : Window
 		catch (Exception ex)
 		{
 			HideSplash();
+			AppLogger.Logger.Debug("Page host startup failed: " + ex, "PageHost");
 			MessageBox.Show("Web 页面宿主启动失败：" + ex.Message, "奶盖壁纸");
 			Close();
 		}

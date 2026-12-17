@@ -46,5 +46,11 @@
   "Use": "使用",
   "Stop": "停用",
   "BackToAllWallpapers": "返回全部壁纸",
-  "WallpaperCountUnit": "张"
+  "WallpaperCountUnit": "张",
+  "Preview": "预览",
+  "Close": "关闭",
+  "PreviewLoading": "正在加载预览…",
+  "PreviewUnavailable": "该壁纸暂不可用",
+  "PreviewHint": "预览不会改变当前桌面壁纸",
+  "PreviewApply": "应用到桌面"
 }

@@ -9,6 +9,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
 using MilkcapWallpaper.Bridge;
 using MilkcapWallpaper.Catalog;
@@ -38,6 +39,26 @@ public sealed partial class App : System.Windows.Application
 	public static readonly string ConfigFilePath = Path.Combine(AppdataDirPath, "config.json");
 
 	public static readonly string HistoryFilePath = Path.Combine(AppdataDirPath, "wallpaper-history.json");
+
+	private static Task<CoreWebView2Environment> webViewEnvironmentTask;
+
+	public static Task<CoreWebView2Environment> GetWebViewEnvironmentAsync()
+	{
+		return webViewEnvironmentTask ??= CreateWebViewEnvironmentAsync();
+	}
+
+	private static async Task<CoreWebView2Environment> CreateWebViewEnvironmentAsync()
+	{
+		try
+		{
+			return await CoreWebView2Environment.CreateAsync(null, Path.Combine(AppdataDirPath, "WebView2"));
+		}
+		catch (Exception ex)
+		{
+			AppLogger.Logger.Debug("WebView2 environment prewarm failed: " + ex, "Startup");
+			return null;
+		}
+	}
 
 	private readonly AtomicConfigWriter configWriter = new AtomicConfigWriter(ConfigFilePath, Encoding.Unicode);
 
@@ -92,6 +113,7 @@ public sealed partial class App : System.Windows.Application
 		if (isFirst)
 		{
 			CatchException();
+			_ = GetWebViewEnvironmentAsync();
 			configurationLoadTask = LoadConfig();
 			Startup += (sender, e) =>
 			{
@@ -318,20 +340,36 @@ public sealed partial class App : System.Windows.Application
 
 	public void ShowPageHostWindow(bool devMode = false, string startRoute = null)
 	{
+		if (!Dispatcher.CheckAccess())
+		{
+			Dispatcher.Invoke(() => ShowPageHostWindow(devMode, startRoute));
+			return;
+		}
 		bool createNew = !MilkcapWallpaper.Core.Desktop.WindowHelper.IsWindowExists(pageHostWindow) || pageHostWindow.DevMode != devMode;
 		if (createNew)
 		{
+			PageHostWindow oldWindow = pageHostWindow;
+			if (oldWindow != null)
+			{
+				oldWindow.Close();
+			}
 			pageHostWindow = new PageHostWindow(devMode, startRoute);
 		}
 		if (pageHostWindow.WindowState == WindowState.Minimized)
 		{
 			pageHostWindow.WindowState = WindowState.Normal;
 		}
+		bool wasHidden = !pageHostWindow.IsVisible;
 		pageHostWindow.Show();
 		pageHostWindow.Activate();
 		if (!createNew && !string.IsNullOrWhiteSpace(startRoute))
 		{
 			pageHostWindow.NavigateToRoute(startRoute);
+		}
+		if (!createNew && wasHidden)
+		{
+			// 隐藏期间托盘可能切换过壁纸，重新显示时刷新页面状态。
+			PageServiceHub.Events?.RaiseWallpaperStateChanged();
 		}
 	}
 

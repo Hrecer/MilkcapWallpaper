@@ -19,7 +19,6 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
   const busy = ref(false)
   // 切换类型/分类/搜索期间的视图态，供界面显示加载指示
   const switching = ref(false)
-  let pollToken = 0
 
   function normalize(value: WallpaperPageStateDto): WallpaperPageStateDto {
     return {
@@ -38,16 +37,14 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
     await load(state.value.kind)
   }
 
-  // 统一封装桥接调用、状态刷新与预览轮询；busy 标志防止并发冲突。
+  // 统一封装桥接调用与状态刷新；busy 标志防止并发冲突。
   async function mutate(fn: () => Promise<unknown>) {
     if (busy.value) return
     busy.value = true
     switching.value = true
-    pollToken += 1 // 终止此前的预览轮询，避免过期刷新覆盖当前状态
     try {
       await fn()
       await refresh()
-      if (hasPendingPreviews()) void pollPendingPreviews()
     } finally {
       busy.value = false
       switching.value = false
@@ -70,36 +67,15 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
     return mutate(() => api.wallpaper.exitSearch())
   }
 
-  // 分页数据先返回，预览异步补齐；刷新后立即启动待定预览轮询。
+  // 追加下一页数据后立即刷新，图片地址随 DTO 一并返回，无需再轮询。
   async function loadNextPage() {
     if (busy.value) return
     busy.value = true
-    pollToken += 1
     try {
-      const before = state.value.items.length
       await api.wallpaper.loadNextPage()
       await refresh()
-      if (state.value.items.length > before && hasPendingPreviews(before)) {
-        void pollPendingPreviews(before)
-      }
     } finally {
       busy.value = false
-    }
-  }
-
-  function hasPendingPreviews(fromIndex = 0): boolean {
-    return state.value.items.slice(fromIndex).some((item) => !item.hasPreview)
-  }
-
-  // 轮询可见条目的预览状态直至就绪；状态变更时通过令牌终止旧轮询。
-  async function pollPendingPreviews(fromIndex = 0) {
-    const token = ++pollToken
-    for (let i = 0; i < 12; i += 1) {
-      await new Promise((resolve) => setTimeout(resolve, 1200))
-      if (token !== pollToken) return
-      await refresh()
-      if (token !== pollToken) return
-      if (!hasPendingPreviews(fromIndex)) return
     }
   }
 
@@ -111,10 +87,6 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
   async function stopWallpaper() {
     await api.wallpaper.stopWallpaper()
     await refresh()
-  }
-
-  async function previewWallpaper(guid: string) {
-    await api.wallpaper.previewWallpaper(guid)
   }
 
   return {
@@ -130,6 +102,5 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
     loadNextPage,
     setWallpaper,
     stopWallpaper,
-    previewWallpaper,
   }
 })

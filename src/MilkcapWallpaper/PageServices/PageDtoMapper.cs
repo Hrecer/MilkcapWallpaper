@@ -24,8 +24,7 @@ internal static class PageDtoMapper
 			Guid = info.GUID,
 			Name = info.Name,
 			PreviewPath = ToAssetUrl(previewPath),
-			// 直接使用内存中的预览状态，避免大列表逐项访问文件系统。
-			HasPreview = info.Preview != null,
+			HasPreview = !string.IsNullOrEmpty(previewPath) && File.Exists(previewPath),
 		};
 	}
 

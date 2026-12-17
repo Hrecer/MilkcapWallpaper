@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using MilkcapWallpaper.Config;
@@ -113,7 +114,6 @@ public sealed class WallpaperPageService : IWallpaperPageService
 		{
 			return Task.CompletedTask;
 		}
-		// 先追加分页数据并立即返回，预览由后台异步加载，避免阻塞调用方。
 		return vm.LoadNextPage();
 	}
 
@@ -137,19 +137,25 @@ public sealed class WallpaperPageService : IWallpaperPageService
 		await shell.StopWallpaperAsync();
 	}
 
-	public async Task<bool> PreviewWallpaperAsync(string guid)
+	public async Task<WallpaperPreviewMediaDto> GetPreviewMediaAsync(string guid)
 	{
 		WallpaperInfo info = await WallpaperHelper.FindWallpaperAsync(guid);
 		if (info == null)
 		{
-			return false;
+			return null;
 		}
-		bool success = await info.SetAsWallpaperAsync(shell: shell, config: config, history: history);
-		if (success)
+		string previewPath = WallpaperHelper.GetPreviewPath(info);
+		string mediaPath = WallpaperHelper.GetBestPackPath(info);
+		return new WallpaperPreviewMediaDto
 		{
-			PageServiceHub.RaiseToast($"预览\"{info.Name}\"壁纸成功", ToastKind.Success);
-		}
-		return success;
+			Guid = info.GUID,
+			Name = info.Name,
+			Kind = PageDtoMapper.ToKind(info.Type),
+			PreviewUrl = PageDtoMapper.ToAssetUrl(previewPath),
+			MediaUrl = PageDtoMapper.ToAssetUrl(mediaPath),
+			HasPreview = !string.IsNullOrEmpty(previewPath) && File.Exists(previewPath),
+			HasMedia = !string.IsNullOrEmpty(mediaPath) && File.Exists(mediaPath),
+		};
 	}
 
 	public async Task<WallpaperHistoryStateDto> GetHistoryStateAsync()

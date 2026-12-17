@@ -80,6 +80,10 @@ public sealed class PageWebBridge
 		core.WebMessageReceived += OnWebMessageReceived;
 		events.Toast += OnToast;
 		events.WallpaperStateChanged += OnWallpaperStateChanged;
+	}
+
+	public void NotifyReady()
+	{
 		Post(new
 		{
 			@event = "ready"
@@ -211,7 +215,7 @@ public sealed class PageWebBridge
 			["shell.minimizeHost"] = _ => { hostWindow?.Minimize(); return Task.FromResult<object>(null); },
 			["shell.toggleMaximizeHost"] = _ => { hostWindow?.ToggleMaximize(); return Task.FromResult<object>(null); },
 			["shell.beginDragHost"] = _ => { hostWindow?.BeginDrag(); return Task.FromResult<object>(null); },
-			["shell.closeHost"] = _ => { hostWindow?.Close(); return Task.FromResult<object>(null); },
+			["shell.closeHost"] = _ => { hostWindow?.Hide(); return Task.FromResult<object>(null); },
 			["config.getAutoSetWallpaperOnStart"] = _ => Wrap(config.GetAutoSetWallpaperOnStartAsync()),
 			["config.setAutoSetWallpaperOnStart"] = p => config.SetAutoSetWallpaperOnStartAsync(Bool(p, "value")).ContinueWith(_ => (object)null),
 			["wallpaper.getState"] = _ => Wrap(wallpaperService.GetStateAsync()),
@@ -222,7 +226,7 @@ public sealed class PageWebBridge
 			["wallpaper.loadNextPage"] = _ => wallpaperService.LoadNextPageAsync().ContinueWith(_ => (object)null),
 			["wallpaper.setWallpaper"] = p => Wrap(wallpaperService.SetWallpaperAsync(Str(p, "guid"), Bool(p, "clickUse"))),
 			["wallpaper.stopWallpaper"] = _ => wallpaperService.StopWallpaperAsync().ContinueWith(_ => (object)null),
-			["wallpaper.previewWallpaper"] = p => Wrap(wallpaperService.PreviewWallpaperAsync(Str(p, "guid"))),
+			["wallpaper.getPreviewMedia"] = p => Wrap(wallpaperService.GetPreviewMediaAsync(Str(p, "guid"))),
 			["wallpaper.getHistoryState"] = _ => Wrap(wallpaperService.GetHistoryStateAsync()),
 			["wallpaper.clearHistory"] = _ => wallpaperService.ClearHistoryAsync().ContinueWith(_ => (object)null),
 			["settings.checkAutoStart"] = _ => Wrap(settingsService.CheckAutoStartAsync()),

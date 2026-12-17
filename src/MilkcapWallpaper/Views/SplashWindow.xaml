@@ -13,5 +13,18 @@
         IsTabStop="False"
         Topmost="True"
         Style="{x:Null}">
-    <Grid IsHitTestVisible="False" />
+  <Grid IsHitTestVisible="False">
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-40,0,0">
+      <Border Width="64" Height="64" CornerRadius="18" Background="#0F9F6E" HorizontalAlignment="Center">
+        <Path Data="M20,32 L32,14 L44,32 L38,32 L38,44 L26,44 L26,32 Z"
+              Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <TextBlock Text="奶盖壁纸" Margin="0,18,0,0" HorizontalAlignment="Center"
+                 FontSize="22" FontWeight="SemiBold" Foreground="#17261D" />
+      <TextBlock Text="正在准备界面…" Margin="0,8,0,0" HorizontalAlignment="Center"
+                 FontSize="13" Foreground="#6C7D73" />
+      <ProgressBar Width="180" Height="3" Margin="0,22,0,0" IsIndeterminate="True"
+                   Foreground="#0F9F6E" Background="#DDEEE4" BorderThickness="0" />
+    </StackPanel>
+  </Grid>
 </Window>

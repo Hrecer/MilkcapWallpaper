@@ -5,8 +5,10 @@ import { ArrowUp, ChevronDown, ChevronLeft, Leaf, Loader2, Search, SearchX, X } 
 import WallpaperCard from '@/components/wallpaper/WallpaperCard.vue'
 import WallpaperSkeleton from '@/components/wallpaper/WallpaperSkeleton.vue'
 import { useWallpaperStore } from '@/stores/wallpaper'
+import { usePreviewStore } from '@/stores/preview'
 
 const wallpaper = useWallpaperStore()
+const previewStore = usePreviewStore()
 const keyword = ref('')
 const scroller = ref<HTMLElement | null>(null)
 const tabsEl = ref<HTMLElement | null>(null)
@@ -55,7 +57,7 @@ function scrollToTop() {
 async function onMountedLoad() {
   try {
     // 切换过程中挂载页面时跳过重复拉取，由切换流程负责刷新状态。
-    if (!wallpaper.busy) {
+    if (!wallpaper.busy && !wallpaper.state.items.length) {
       await wallpaper.load()
     }
     if (!wallpaper.state.categories.length) {
@@ -63,10 +65,6 @@ async function onMountedLoad() {
     }
     if (!wallpaper.state.items.length) {
       await wallpaper.selectCategory(wallpaper.state.selectedCategoryIndex >= 0 ? wallpaper.state.selectedCategoryIndex : 0)
-    }
-    while (wallpaper.state.isLoading) {
-      await new Promise((resolve) => setTimeout(resolve, 1500))
-      await wallpaper.load()
     }
   } finally {
     initialLoaded.value = true
@@ -156,7 +154,7 @@ function apply(guid: string) {
 }
 
 function preview(guid: string) {
-  void wallpaper.previewWallpaper(guid)
+  void previewStore.open(guid)
 }
 
 function stop() {

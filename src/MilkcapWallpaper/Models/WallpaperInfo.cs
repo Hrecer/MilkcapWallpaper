@@ -1,10 +1,7 @@
 using System;
-using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using MilkcapWallpaper.Config;
 using MilkcapWallpaper.Bridge.Shell;
@@ -20,8 +17,6 @@ namespace MilkcapWallpaper.Models;
 
 public sealed class WallpaperInfo : ViewModelBase
 {
-	private bool previewIsLoading;
-
 	public string Name { get; set; }
 
 	public WallpaperType Type { get; set; }
@@ -35,9 +30,6 @@ public sealed class WallpaperInfo : ViewModelBase
 
 	[JsonIgnore]
 	public string LocalPath { get; private set; }
-
-	[JsonIgnore]
-	public BitmapImage Preview { get; private set; }
 
 	public async Task<bool> SetAsWallpaperAsync(IPageShell shell = null, IConfigService config = null, WallpaperHistoryStore history = null, bool disableAutoStartOnError = true)
 	{
@@ -89,54 +81,5 @@ public sealed class WallpaperInfo : ViewModelBase
 		};
 		CompositionTarget.Rendering += handler;
 		return renderFrame.Task;
-	}
-
-	public async Task EnsurePreviewAsync()
-	{
-		if (previewIsLoading)
-		{
-			return;
-		}
-		previewIsLoading = true;
-		try
-		{
-			string path = await WallpaperHelper.GetWallpaperFileAsync(this, isPreview: true);
-			if (string.IsNullOrEmpty(path) || !File.Exists(path))
-			{
-				return;
-			}
-			BitmapImage image = await Task.Run(() => LoadPreviewImage(path));
-			await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-			{
-				Preview = image;
-				RaisePropertyChanged("Preview");
-			});
-		}
-		catch (Exception ex)
-		{
-			AppLogger.Logger.Debug($"Wallpaper preview load failed: {ex}", "Wallpaper");
-		}
-		finally
-		{
-			previewIsLoading = false;
-		}
-	}
-
-	private static BitmapImage LoadPreviewImage(string path)
-	{
-		using FileStream streamSource = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-		BitmapImage bitmapImage = new BitmapImage();
-		bitmapImage.BeginInit();
-		bitmapImage.CacheOption = BitmapCacheOption.OnLoad;
-		bitmapImage.StreamSource = streamSource;
-		bitmapImage.EndInit();
-		bitmapImage.Freeze();
-		return bitmapImage;
-	}
-
-	public void ReleasePreview()
-	{
-		Preview = null;
-		RaisePropertyChanged("Preview");
 	}
 }

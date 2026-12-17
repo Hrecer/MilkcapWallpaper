@@ -136,11 +136,6 @@ body {
   animation: fade-up var(--dur-enter) var(--ease-out-soft) backwards;
 }
 
-.skeleton-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
 .skeleton-shimmer::after {
   content: '';
   position: absolute;
@@ -185,6 +180,17 @@ body {
 .backtop-leave-to {
   opacity: 0;
   transform: scale(0.9);
+}
+
+/* 壁纸预览浮层 */
+.preview-enter-active,
+.preview-leave-active {
+  transition: opacity var(--dur-base) ease;
+}
+
+.preview-enter-from,
+.preview-leave-to {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

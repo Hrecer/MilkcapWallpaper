@@ -22,7 +22,7 @@ public interface IWallpaperPageService
 
 	Task StopWallpaperAsync();
 
-	Task<bool> PreviewWallpaperAsync(string guid);
+	Task<WallpaperPreviewMediaDto> GetPreviewMediaAsync(string guid);
 
 	Task<WallpaperHistoryStateDto> GetHistoryStateAsync();
 
